@@ -25,7 +25,9 @@ router.post(
     const images = uploadedImages.length > 0 ? uploadedImages : [req.body.image];
 
     if (!type || !images[0]) {
-      return res.status(400).json({ message: 'Please fill all required fields' });
+      return res.status(400).json({
+        message: 'Please choose a cake type and upload at least one image',
+      });
     }
 
     if (!CAKE_TYPES.includes(type)) {

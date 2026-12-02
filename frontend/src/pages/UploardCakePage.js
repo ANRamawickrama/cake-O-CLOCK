@@ -85,10 +85,7 @@ export default function UploadCakePage() {
         formData.append("type", type);
         formData.append("image", images[index]);
 
-        await api.post("/api/cakes/upload", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-          timeout: 45000,
-        });
+        await api.post("/api/cakes/upload", formData, { timeout: 45000 });
       }
 
       setMessageType("success");
