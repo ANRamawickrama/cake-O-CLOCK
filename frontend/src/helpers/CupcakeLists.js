@@ -20,82 +20,66 @@ import Cake16 from "../assets/cupcake/16.jpg";
 export const CupCakes = [
     {
     image: Cake1,
-    price: 2500,
     },
 
     {
     image: Cake2,
-    price: 3500,
     },
 
     {
     image: Cake3,
-    price: 4000,
     },
 
     {
     image: Cake4,
-    price: 4500,
     },
 
     {
     image: Cake5,
-    price: 5500,
     },
 
     {
     image: Cake6,
-    price: 5500,
     },
 
     {
     image: Cake7,
-    price: 5500,
     },
 
     {
     image: Cake8,
-    price: 5500,
     },
 
     {
     image: Cake9,
-    price: 5500,
     },
 
     {
     image: Cake10,
-    price: 5500,
     },
 
     {
     image: Cake11,
-    price: 5500,
     },
 
     {
     image: Cake12,
-    price: 5500,
     },
 
     {
     image: Cake13,
-    price: 5500,
     },
 
     {
     image: Cake14,
-    price: 5500,
     },
 
     {
     image: Cake15,
-    price: 5500,
     },
 
     {
     image: Cake16,
-    price: 5500,
     }
 ]
 

@@ -4,30 +4,22 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import api, { apiErrorMessage } from "../services/api";
 import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
-import { formatPrice } from "../helpers/site";
 import "../styles/UploadCakePage.css";
 
 const CAKE_TYPES = CAKE_CATEGORIES.map((category) => category.type);
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGES = 50;
-const WEDDING_STRUCTURE_TYPE = "Wedding Structure";
 
 export default function UploadCakePage() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
   const [type, setType] = useState("");
-  const [price, setPrice] = useState("");
-  const [weightKg, setWeightKg] = useState("");
   const [images, setImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(false);
-  const selectedCategory = CAKE_CATEGORIES.find(
-    (category) => category.type === type
-  );
-  const minimumPrice = selectedCategory?.priceFrom || 1;
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -70,8 +62,6 @@ export default function UploadCakePage() {
 
   const resetForm = () => {
     setType("");
-    setPrice("");
-    setWeightKg("");
     setImages([]);
     setImagePreviews([]);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -81,23 +71,9 @@ export default function UploadCakePage() {
     event.preventDefault();
     setMessage("");
 
-    if (!type || !price || !images.length) {
+    if (!type || !images.length) {
       setMessageType("error");
-      setMessage("Please choose a type, a price and at least one image.");
-      return;
-    }
-
-    if (!Number.isFinite(Number(price)) || Number(price) < minimumPrice) {
-      setMessageType("error");
-      setMessage(
-        `Minimum price for ${type} is ${formatPrice(minimumPrice)}.`
-      );
-      return;
-    }
-
-    if (type !== WEDDING_STRUCTURE_TYPE && weightKg !== "" && (Number.isNaN(Number(weightKg)) || Number(weightKg) < 0)) {
-      setMessageType("error");
-      setMessage("Please enter a weight of 0 kg or more.");
+      setMessage("Please choose a type and at least one image.");
       return;
     }
 
@@ -107,10 +83,6 @@ export default function UploadCakePage() {
       for (let index = 0; index < images.length; index += 1) {
         const formData = new FormData();
         formData.append("type", type);
-        formData.append("price", String(Number(price)));
-        if (type !== WEDDING_STRUCTURE_TYPE) {
-          formData.append("weightKg", String(Number(weightKg) || 0));
-        }
         formData.append("image", images[index]);
 
         await api.post("/api/cakes/upload", formData, {
@@ -176,42 +148,6 @@ export default function UploadCakePage() {
                 ))}
               </select>
             </div>
-
-            <div className="field">
-              <label htmlFor="upload-price">Price (Rs.)</label>
-              <input
-                id="upload-price"
-                type="number"
-                placeholder="5500"
-                value={price}
-                onChange={(event) => setPrice(event.target.value)}
-                disabled={loading}
-                min={minimumPrice}
-                step="0.01"
-                required
-              />
-              {selectedCategory && (
-                <span className="fieldHint">
-                  Minimum for {selectedCategory.title}: {formatPrice(minimumPrice)}
-                </span>
-              )}
-            </div>
-
-            {type !== WEDDING_STRUCTURE_TYPE && (
-              <div className="field">
-                <label htmlFor="upload-weight">Weight (kg)</label>
-                <input
-                  id="upload-weight"
-                  type="number"
-                  placeholder="2"
-                  value={weightKg}
-                  onChange={(event) => setWeightKg(event.target.value)}
-                  disabled={loading}
-                  min="0"
-                  step="0.25"
-                />
-              </div>
-            )}
 
             <div className="field">
               <label htmlFor="upload-image">Cake images</label>

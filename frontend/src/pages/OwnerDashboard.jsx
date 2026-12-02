@@ -4,20 +4,11 @@ import AddPhotoAlternateIcon from "@mui/icons-material/AddPhotoAlternate";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import LogoutIcon from "@mui/icons-material/Logout";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import MarkEmailReadIcon from "@mui/icons-material/MarkEmailRead";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import api, { apiErrorMessage } from "../services/api";
-import { formatPrice } from "../helpers/site";
 import "../styles/OwnerDashboard.css";
-
-// Older orders store the unit price only, so fall back to price x quantity.
-const formatOrderTotal = (order) => {
-  const total =
-    order.totalPrice || (order.cakePrice || 0) * (order.quantity || 1) || 0;
-  return total > 0 ? formatPrice(total) : "On request";
-};
 
 export default function OwnerDashboard() {
   const navigate = useNavigate();
@@ -26,7 +17,6 @@ export default function OwnerDashboard() {
     totalOrders: 0,
     pendingOrders: 0,
     completedOrders: 0,
-    totalRevenue: 0,
   });
   const [cakeCount, setCakeCount] = useState(0);
   const [newEnquiries, setNewEnquiries] = useState(0);
@@ -100,7 +90,7 @@ export default function OwnerDashboard() {
       to: "/manage",
       Icon: EditNoteIcon,
       title: "Manage your menu",
-      text: "Rename, reprice and remove designs you no longer offer.",
+      text: "Review your menu and remove designs you no longer offer.",
       tone: "gold",
     },
     {
@@ -147,13 +137,6 @@ export default function OwnerDashboard() {
             </span>
             <strong>{loading ? "—" : stats.pendingOrders ?? 0}</strong>
             <span>In progress</span>
-          </div>
-          <div className="ownerStat">
-            <span className="ownerStatIcon">
-              <TrendingUpIcon fontSize="small" />
-            </span>
-            <strong>{loading ? "—" : formatPrice(stats.totalRevenue ?? 0)}</strong>
-            <span>Total revenue</span>
           </div>
           <div className="ownerStat">
             <span className="ownerStatIcon">
@@ -224,9 +207,6 @@ export default function OwnerDashboard() {
                   </span>
                   <span className={`ownerOrderStatus ownerOrderStatus--${order.status}`}>
                     {order.status}
-                  </span>
-                  <span className="ownerOrderTotal">
-                    {formatOrderTotal(order)}
                   </span>
                 </Link>
               ))}

@@ -136,8 +136,10 @@ customers never land on the owner dashboard. Owner access stays available at
 - `npm run migrate:images` — Move any legacy `data:image/...;base64` artwork
   out of MongoDB and onto disk. Without this, list endpoints return megabytes
   of base64 and the owner dashboard takes several seconds to load.
-- `npm run backfill:totals` — Fill in `totalPrice` for orders created before
-  that field existed, so the revenue figure on the dashboard is correct.
+- `npm run remove:price-weight-data` — Permanently remove legacy cake prices
+  and weights, plus saved order prices, totals and weights. Set
+  `CONFIRM_REMOVE_PRICE_WEIGHT_DATA=YES` before running; back up the database
+  and verify `MONGO_URI` points to the intended database first.
 
 ### Frontend
 
@@ -172,10 +174,8 @@ Base URL (local): `http://localhost:5000`
 - `GET /api/cakes/:id` — Get a single cake
 - `POST /api/cakes/upload` — Add cake (auth) — accepts `multipart/form-data` with an
   `image` file (stored on disk under `backend/uploads`) or a legacy base64 `image` string.
-  Also accepts `weightKg` — the default size shown to customers.
 - `PUT /api/cakes/:id` — Update cake (auth + owner check). Also accepts
-  `{ "featured": true | false }` to control what appears on the home page and
-  `{ "weightKg": 2.5 }` to change the default size.
+  `{ "featured": true | false }` to control what appears on the home page.
 - `DELETE /api/cakes/:id` — Delete cake (auth + owner check)
 
 ### Orders
@@ -252,6 +252,14 @@ npm run seed:catalogue
 - Set `CLIENT_ORIGIN` on the backend to your front-end domain so CORS stays restricted.
 - `backend/.env` is git-ignored — use `backend/.env.example` as the template.
 - Serve `backend/uploads` from persistent storage if you deploy to ephemeral hosting.
-- Run `npm run migrate:images` and `npm run backfill:totals` once against an
-  existing database before going live.
+- Run `npm run migrate:images` against an existing database if it contains
+  legacy base64 images.
+- To permanently clear the removed price and weight fields from existing
+  records, back up the database, verify `MONGO_URI`, then run this in
+  PowerShell from `backend/`:
+
+  ```powershell
+  $env:CONFIRM_REMOVE_PRICE_WEIGHT_DATA = "YES"
+  npm run remove:price-weight-data
+  ```
 

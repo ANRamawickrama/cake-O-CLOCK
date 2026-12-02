@@ -232,7 +232,7 @@
   padding: 0;
   border: none;
   background: var(--cream-200);
-  cursor: pointer;
+  cursor: default;
   overflow: hidden;
 }
 
@@ -313,7 +313,7 @@
 .catalogCardFoot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   margin-top: auto;
   padding-top: 14px;
@@ -345,7 +345,9 @@
 .catalogCardOrder {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
+  width: 100%;
   padding: 9px 16px;
   border: none;
   border-radius: var(--r-pill);

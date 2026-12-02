@@ -7,7 +7,7 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import api, { apiErrorMessage } from "../services/api";
 import CakeImage from "../component/CakeImage";
 import useCustomerSession from "../hooks/useCustomerSession";
-import { formatPrice, SITE } from "../helpers/site";
+import { SITE } from "../helpers/site";
 import "../styles/OrderForm.css";
 
 function OrderForm() {
@@ -20,9 +20,6 @@ function OrderForm() {
   const [fullName, setFullName] = useState(customer?.name || "");
   const [contactNumber, setContactNumber] = useState(customer?.phone || "");
   const [description, setDescription] = useState("");
-  const [weight, setWeight] = useState(
-    cake?.weightKg ? String(cake.weightKg) : ""
-  );
   const [deliveryDate, setDeliveryDate] = useState("");
   const [email, setEmail] = useState(customer?.email || "");
   const [quantity, setQuantity] = useState(1);
@@ -75,7 +72,6 @@ function OrderForm() {
       !fullName.trim() ||
       !contactNumber.trim() ||
       !userLocation.trim() ||
-      !weight.trim() ||
       !deliveryDate
     ) {
       setError("Please fill in all the required fields.");
@@ -94,11 +90,9 @@ function OrderForm() {
           cakeId: cake._id,
           cakeName: cake.type,
           cakeImage: cake.image || "",
-          cakePrice: cake.price,
           quantity: Number(quantity),
           location: userLocation.trim(),
           description: description.trim(),
-          weight: weight.trim(),
           deliveryDate,
         },
         { timeout: 20000, authScope: "customer" }
@@ -126,11 +120,9 @@ function OrderForm() {
       `Phone: ${placedOrder.customerPhone}`,
       `Cake: ${placedOrder.cakeName}`,
       `Quantity: ${placedOrder.quantity || 1}`,
-      `Weight: ${placedOrder.weight || "-"}`,
       `Delivery date: ${deliveryDate}`,
       `Delivery address: ${placedOrder.location}`,
       `Description: ${placedOrder.description || "-"}`,
-      `Total: ${formatPrice(placedOrder.totalPrice || placedOrder.cakePrice)}`,
     ].join("\n");
     const whatsappUrl = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
       whatsappMessage
@@ -154,12 +146,6 @@ function OrderForm() {
               <div>
                 <dt>Order reference</dt>
                 <dd>{orderReference}</dd>
-              </div>
-              <div>
-                <dt>Total</dt>
-                <dd>
-                  {formatPrice(placedOrder.totalPrice || placedOrder.cakePrice)}
-                </dd>
               </div>
               <div>
                 <dt>Delivery date</dt>
@@ -207,7 +193,6 @@ function OrderForm() {
                 <div className="orderCakeBody">
                   <p className="orderCakeType">{cake.type}</p>
                   <h2 className="orderCakeTitle">{cake.type}</h2>
-                  <p className="orderCakePrice">{formatPrice(cake.price)}</p>
                 </div>
               </div>
 
@@ -300,36 +285,16 @@ function OrderForm() {
               </div>
             </div>
 
-            <div className="orderFormGrid">
-              <div className="field">
-                <label htmlFor="order-weight">Weight (kg)</label>
-                <input
-                  id="order-weight"
-                  type="text"
-                  placeholder="2"
-                  value={weight}
-                  onChange={(event) => setWeight(event.target.value)}
-                  required
-                />
-                {cake?.weightKg > 0 && (
-                  <span className="fieldHint">
-                    This design is usually {cake.weightKg} kg — tell us if you
-                    need a different size.
-                  </span>
-                )}
-              </div>
-
-              <div className="field">
-                <label htmlFor="order-date">Delivery date</label>
-                <input
-                  id="order-date"
-                  type="date"
-                  min={tomorrow}
-                  value={deliveryDate}
-                  onChange={(event) => setDeliveryDate(event.target.value)}
-                  required
-                />
-              </div>
+            <div className="field">
+              <label htmlFor="order-date">Delivery date</label>
+              <input
+                id="order-date"
+                type="date"
+                min={tomorrow}
+                value={deliveryDate}
+                onChange={(event) => setDeliveryDate(event.target.value)}
+                required
+              />
             </div>
 
             <div className="field">
@@ -363,13 +328,6 @@ function OrderForm() {
                 rows="4"
               />
             </div>
-
-            {cake && (
-              <div className="orderTotal">
-                <span>Total</span>
-                <strong>{formatPrice(cake.price * quantity)}</strong>
-              </div>
-            )}
 
             <button
               type="submit"

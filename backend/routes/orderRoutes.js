@@ -17,11 +17,9 @@ router.post('/', optionalCustomerAuth, async (req, res) => {
       cakeId,
       cakeName,
       cakeImage,
-      cakePrice,
       quantity,
       location,
       description,
-      weight,
       deliveryDate,
     } = req.body;
 
@@ -36,7 +34,6 @@ router.post('/', optionalCustomerAuth, async (req, res) => {
     }
 
     const numericQuantity = Number(quantity) > 0 ? Number(quantity) : 1;
-    const numericPrice = Number(cakePrice) > 0 ? Number(cakePrice) : 0;
 
     // Artwork is stored on disk, never inside the order document, so the
     // order list stays small enough to load quickly.
@@ -53,12 +50,9 @@ router.post('/', optionalCustomerAuth, async (req, res) => {
       cakeId: cakeId || null,
       cakeName: cakeName.trim(),
       cakeImage: storedImage,
-      cakePrice: numericPrice,
       quantity: numericQuantity,
-      totalPrice: numericPrice * numericQuantity,
       location: location.trim(),
       description: (description || '').trim(),
-      weight: (weight || '').trim(),
       deliveryDate: deliveryDate || null,
     });
 
@@ -92,26 +86,6 @@ router.get('/stats', auth, async (req, res) => {
                     ],
                   },
                 },
-                totalRevenue: {
-                  $sum: {
-                    $cond: [
-                      { $ne: ['$status', 'Cancelled'] },
-                      {
-                        $cond: [
-                          { $gt: [{ $ifNull: ['$totalPrice', 0] }, 0] },
-                          '$totalPrice',
-                          {
-                            $multiply: [
-                              { $ifNull: ['$cakePrice', 0] },
-                              { $ifNull: ['$quantity', 1] },
-                            ],
-                          },
-                        ],
-                      },
-                      0,
-                    ],
-                  },
-                },
               },
             },
           ],
@@ -127,7 +101,6 @@ router.get('/stats', auth, async (req, res) => {
       totalOrders,
       pendingOrders,
       completedOrders: totalOrders - pendingOrders,
-      totalRevenue: totals.totalRevenue || 0,
     });
   } catch (error) {
     console.error('Error fetching order stats:', error);
@@ -138,7 +111,10 @@ router.get('/stats', auth, async (req, res) => {
 // GET - Get all orders (protected route for owner)
 router.get('/', auth, async (req, res) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 }).lean();
+    const orders = await Order.find()
+      .select('-cakePrice -totalPrice -weight -weightKg')
+      .sort({ createdAt: -1 })
+      .lean();
     res.json(orders);
   } catch (error) {
     console.error('Error fetching orders:', error);
@@ -160,7 +136,10 @@ router.patch('/:id/status', auth, async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       { status, updatedAt: new Date() },
-      { new: true }
+      {
+        new: true,
+        projection: { cakePrice: 0, totalPrice: 0, weight: 0, weightKg: 0 },
+      }
     );
 
     if (!order) {
@@ -177,7 +156,8 @@ router.patch('/:id/status', auth, async (req, res) => {
 // GET - Get a single order (protected route for owner)
 router.get('/:id', auth, async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findById(req.params.id)
+      .select('-cakePrice -totalPrice -weight -weightKg');
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
     }
@@ -198,7 +178,7 @@ router.delete('/:id', auth, async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
-    res.json({ message: 'Order deleted successfully', order: deletedOrder });
+    res.json({ message: 'Order deleted successfully', orderId: deletedOrder._id });
   } catch (error) {
     console.error('Error deleting order:', error);
     res.status(500).json({ message: 'Failed to delete order', error: error.message });

@@ -6,7 +6,6 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import PhoneIcon from "@mui/icons-material/Phone";
 import api, { apiErrorMessage } from "../services/api";
 import CakeImage from "../component/CakeImage";
-import { formatPrice } from "../helpers/site";
 import "../styles/OrdersDashboard.css";
 
 const STATUSES = [
@@ -25,16 +24,6 @@ const formatDate = (value) => {
     month: "short",
     year: "numeric",
   });
-};
-
-// Legacy orders may not carry a price at all, and older rows store the unit
-// price only - fall back to unit price multiplied by the quantity.
-const orderTotal = (order) =>
-  order.totalPrice || (order.cakePrice || 0) * (order.quantity || 1) || 0;
-
-const formatOrderTotal = (order) => {
-  const total = orderTotal(order);
-  return total > 0 ? formatPrice(total) : "Price on request";
 };
 
 export default function OrdersDashboard() {
@@ -123,10 +112,6 @@ export default function OrdersDashboard() {
     }
   };
 
-  const revenue = orders
-    .filter((order) => order.status !== "Cancelled")
-    .reduce((sum, order) => sum + orderTotal(order), 0);
-
   return (
     <div className="ordersPage">
       <div className="container">
@@ -147,10 +132,6 @@ export default function OrdersDashboard() {
             <div className="ordersSummaryItem">
               <strong>{counts.Pending || 0}</strong>
               <span>Pending</span>
-            </div>
-            <div className="ordersSummaryItem">
-              <strong>{formatPrice(revenue)}</strong>
-              <span>Revenue</span>
             </div>
           </div>
         </header>
@@ -240,20 +221,12 @@ export default function OrdersDashboard() {
                       <dt>Qty</dt>
                       <dd>{order.quantity || 1}</dd>
                     </div>
-                    <div>
-                      <dt>Weight</dt>
-                      <dd>{order.weight || "—"}</dd>
-                    </div>
                   </dl>
 
                   <p className="orderCardLocation">{order.location}</p>
                 </div>
 
                 <div className="orderCardSide">
-                  <span className="orderCardTotal">
-                    {formatOrderTotal(order)}
-                  </span>
-
                   <label className="srOnly" htmlFor={`status-${order._id}`}>
                     Update status for {order.customerName}
                   </label>
@@ -336,20 +309,8 @@ export default function OrdersDashboard() {
 
                 <dl className="ordersModalMeta">
                   <div>
-                    <dt>Cake price</dt>
-                    <dd>{formatPrice(selectedOrder.cakePrice)}</dd>
-                  </div>
-                  <div>
                     <dt>Quantity</dt>
                     <dd>{selectedOrder.quantity || 1}</dd>
-                  </div>
-                  <div>
-                    <dt>Total</dt>
-                    <dd>{formatOrderTotal(selectedOrder)}</dd>
-                  </div>
-                  <div>
-                    <dt>Weight</dt>
-                    <dd>{selectedOrder.weight || "—"}</dd>
                   </div>
                   <div>
                     <dt>Order date</dt>

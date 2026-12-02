@@ -1,23 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
-import StarIcon from "@mui/icons-material/Star";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import api, { apiErrorMessage } from "../services/api";
 import { getCategory } from "../helpers/cakeCatalog";
-import { formatPrice } from "../helpers/site";
 import CakeImage from "./CakeImage";
-import ReviewSection from "./ReviewSection";
 import "../styles/CakeCatalog.css";
-
-const SORTS = [
-  { value: "featured", label: "Featured" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
-];
 
 function CakeCatalog({ categoryId }) {
   const category = getCategory(categoryId);
@@ -27,8 +16,6 @@ function CakeCatalog({ categoryId }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState("featured");
-  const [selected, setSelected] = useState(null);
   const [unavailableImageIds, setUnavailableImageIds] = useState(() => new Set());
 
   const fetchCakes = useCallback(async () => {
@@ -52,43 +39,23 @@ function CakeCatalog({ categoryId }) {
   }, [fetchCakes]);
 
   useEffect(() => {
-    setSelected(null);
     setSearch("");
-    setSort("featured");
     setUnavailableImageIds(new Set());
   }, [categoryId]);
-
-  useEffect(() => {
-    document.body.style.overflow = selected ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selected]);
-
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setSelected(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
 
   const cakes = useMemo(() => {
     const staticCakes = (category.staticCakes || []).map((cake, index) => ({
       id: `static-${category.id}-${index}`,
       type: category.type,
-      price: Math.max(Number(cake.price) || 0, category.priceFrom),
+      name: cake.name || category.type,
       image: cake.image,
-      source: "studio",
     }));
 
     const liveCakes = remoteCakes.map((cake) => ({
       id: cake._id,
       type: cake.type,
-      price: Math.max(Number(cake.price) || 0, category.priceFrom),
-      weightKg: cake.weightKg || 0,
+      name: cake.name,
       image: cake.image,
-      source: "live",
     }));
 
     const merged = [...liveCakes, ...staticCakes];
@@ -96,19 +63,14 @@ function CakeCatalog({ categoryId }) {
     const term = search.trim().toLowerCase();
     const filtered = term
       ? merged.filter(
-          (cake) => cake.type.toLowerCase().includes(term)
+          (cake) =>
+            cake.name?.toLowerCase().includes(term) ||
+            cake.type.toLowerCase().includes(term)
         )
       : merged;
 
-    switch (sort) {
-      case "price-asc":
-        return [...filtered].sort((a, b) => a.price - b.price);
-      case "price-desc":
-        return [...filtered].sort((a, b) => b.price - a.price);
-      default:
-        return filtered;
-    }
-  }, [category, remoteCakes, search, sort]);
+    return filtered;
+  }, [category, remoteCakes, search]);
 
   const visibleCakes = cakes.filter(
     (cake) => cake.image && !unavailableImageIds.has(cake.id)
@@ -121,7 +83,6 @@ function CakeCatalog({ categoryId }) {
       next.add(cakeId);
       return next;
     });
-    setSelected((current) => (current?.id === cakeId ? null : current));
   }, []);
 
   const goToOrder = (cake) => {
@@ -130,8 +91,6 @@ function CakeCatalog({ categoryId }) {
         cake: {
           _id: cake.id,
           type: cake.type,
-          price: cake.price,
-          weightKg: cake.weightKg || 0,
           image: cake.image,
         },
       },
@@ -160,10 +119,6 @@ function CakeCatalog({ categoryId }) {
             <span className="catalogFact">
               <strong>{visibleCakes.length}</strong> designs available
             </span>
-            <span className="catalogFactDivider" aria-hidden="true" />
-            <span className="catalogFact">
-              From <strong>{formatPrice(category.priceFrom)}</strong>
-            </span>
           </div>
         </div>
       </section>
@@ -183,21 +138,6 @@ function CakeCatalog({ categoryId }) {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
-            </div>
-
-            <div className="catalogSort">
-              <label htmlFor="catalog-sort">Sort by</label>
-              <select
-                id="catalog-sort"
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-              >
-                {SORTS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <span className="catalogCount">
@@ -246,45 +186,21 @@ function CakeCatalog({ categoryId }) {
                   className="catalogCard"
                   style={{ "--delay": `${Math.min(index, 11) * 45}ms` }}
                 >
-                  <button
-                    type="button"
-                    className="catalogCardMedia"
-                    onClick={() => setSelected(cake)}
-                    aria-label={`View ${cake.type}`}
-                  >
+                  <div className="catalogCardMedia">
                     <CakeImage
                       src={cake.image}
                       alt={cake.type}
                       loading="lazy"
                       onImageError={() => handleImageUnavailable(cake.id)}
                     />
-                    {cake.source === "live" && (
-                      <span className="catalogCardBadge">New</span>
-                    )}
-                    <span className="catalogCardZoom">
-                      <SearchIcon fontSize="small" />
-                      View details
-                    </span>
-                  </button>
+                  </div>
 
                   <div className="catalogCardBody">
-                    <h2 className="catalogCardTitle">
-                      {cake.type}
-                    </h2>
                     <div className="catalogCardFoot">
-                      <span className="catalogCardPriceWrap">
-                        <span className="catalogCardPrice">
-                          {formatPrice(cake.price)}
-                        </span>
-                        {cake.type !== "Wedding Structure" && cake.weightKg > 0 && (
-                          <span className="catalogCardWeight">
-                            {cake.weightKg} kg
-                          </span>
-                        )}
-                      </span>
                       <button
                         type="button"
                         className="catalogCardOrder"
+                        aria-label={`Order ${cake.type}`}
                         onClick={() => goToOrder(cake)}
                       >
                         <ShoppingCartIcon fontSize="small" />
@@ -298,91 +214,6 @@ function CakeCatalog({ categoryId }) {
           )}
         </div>
       </section>
-
-      {selected && (
-        <div
-          className="catalogModalOverlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${selected.type} details`}
-          onClick={() => setSelected(null)}
-        >
-          <div
-            className="catalogModal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="catalogModalClose"
-              onClick={() => setSelected(null)}
-              aria-label="Close details"
-            >
-              <CloseIcon />
-            </button>
-
-            <div className="catalogModalGrid">
-              <div className="catalogModalMedia">
-                <CakeImage
-                  src={selected.image}
-                  alt={selected.type}
-                  onImageError={() => handleImageUnavailable(selected.id)}
-                />
-              </div>
-
-              <div className="catalogModalInfo">
-                <p className="catalogModalEyebrow">{selected.type}</p>
-                <h2 className="catalogModalTitle">
-                  {selected.type}
-                </h2>
-
-                <p className="catalogModalPrice">
-                  {formatPrice(selected.price)}
-                </p>
-
-                {selected.type !== "Wedding Structure" && selected.weightKg > 0 && (
-                  <p className="catalogModalWeight">
-                    Serves approximately {selected.weightKg} kg
-                  </p>
-                )}
-
-                <div className="catalogModalActions">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-lg"
-                    onClick={() => goToOrder(selected)}
-                  >
-                    <ShoppingCartIcon fontSize="small" />
-                    Order this design
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-lg"
-                    onClick={() => setSelected(null)}
-                  >
-                    <ArrowBackIcon fontSize="small" />
-                    Back to designs
-                  </button>
-                </div>
-
-                <div className="catalogModalMeta">
-                  <span>
-                    <StarIcon fontSize="small" />
-                    Customisable size &amp; message
-                  </span>
-                  <span>
-                    <ArrowForwardIcon fontSize="small" />
-                    Island-wide delivery
-                  </span>
-                </div>
-
-                <div className="catalogModalReviews">
-                  <ReviewSection cakeName={selected.type} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

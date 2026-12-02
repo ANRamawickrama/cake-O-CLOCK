@@ -39,20 +39,10 @@ const orderSchema = new mongoose.Schema({
     type: String,
     default: null
   },
-  cakePrice: {
-    type: Number,
-    default: 0,
-    min: 0
-  },
   quantity: {
     type: Number,
     default: 1,
     min: 1
-  },
-  totalPrice: {
-    type: Number,
-    default: 0,
-    min: 0
   },
   location: {
     type: String,
@@ -64,11 +54,6 @@ const orderSchema = new mongoose.Schema({
     type: String,
     default: '',
     maxlength: 1000
-  },
-  weight: {
-    type: String,
-    default: '',
-    maxlength: 40
   },
   deliveryDate: {
     type: Date,

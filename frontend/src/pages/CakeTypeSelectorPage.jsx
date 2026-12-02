@@ -2,17 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import StarIcon from "@mui/icons-material/Star";
 import api, { apiErrorMessage } from "../services/api";
 import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
-import { formatPrice } from "../helpers/site";
 import CakeImage from "../component/CakeImage";
 import "../styles/CakeTypeSelectorPage.css";
 
 const CAKE_TYPES = CAKE_CATEGORIES.map((category) => category.type);
-const WEDDING_STRUCTURE_TYPE = "Wedding Structure";
 
 export default function CakeTypeSelectorPage() {
   const [selectedType, setSelectedType] = useState("All");
@@ -21,8 +18,6 @@ export default function CakeTypeSelectorPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
-  const [editingId, setEditingId] = useState(null);
-  const [editData, setEditData] = useState({ price: "", weightKg: "" });
   const [savingId, setSavingId] = useState(null);
   const navigate = useNavigate();
 
@@ -69,60 +64,6 @@ export default function CakeTypeSelectorPage() {
     });
   }, [cakes, selectedType, search]);
 
-  const startEdit = (cake) => {
-    setEditingId(cake._id);
-    setEditData({
-      price: cake.price,
-      weightKg: cake.weightKg || "",
-    });
-    setError("");
-  };
-
-  const cancelEdit = () => {
-    setEditingId(null);
-    setEditData({ price: "", weightKg: "" });
-  };
-
-  const handleUpdate = async (id) => {
-    const cake = cakes.find((item) => item._id === id);
-    const category = CAKE_CATEGORIES.find(
-      (item) => item.type === cake?.type
-    );
-    const minimumPrice = category?.priceFrom || 1;
-
-    if (
-      !editData.price ||
-      !Number.isFinite(Number(editData.price)) ||
-      Number(editData.price) < minimumPrice
-    ) {
-      setError(
-        `Minimum price for ${cake?.type || "this cake"} is ${formatPrice(minimumPrice)}`
-      );
-      return;
-    }
-
-    setSavingId(id);
-    setError("");
-    try {
-      const update = cake?.type === WEDDING_STRUCTURE_TYPE
-        ? { price: Number(editData.price) }
-        : {
-            price: Number(editData.price),
-            weightKg: Number(editData.weightKg) || 0,
-          };
-      const { data } = await api.put(`/api/cakes/${id}`, update);
-      setCakes((current) =>
-        current.map((cake) => (cake._id === id ? data.cake : cake))
-      );
-      cancelEdit();
-      showSuccess("Cake updated successfully!");
-    } catch (err) {
-      setError(apiErrorMessage(err, "Failed to update cake"));
-    } finally {
-      setSavingId(null);
-    }
-  };
-
   const handleToggleFeatured = async (cake) => {
     setSavingId(cake._id);
     setError("");
@@ -146,7 +87,8 @@ export default function CakeTypeSelectorPage() {
     }
   };
 
-  const handleDelete = async (id) => {    if (!window.confirm("Delete this cake? This cannot be undone.")) return;
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this cake? This cannot be undone.")) return;
 
     try {
       await api.delete(`/api/cakes/${id}`);
@@ -157,8 +99,6 @@ export default function CakeTypeSelectorPage() {
     }
   };
 
-  const totalValue = visibleCakes.reduce((sum, cake) => sum + cake.price, 0);
-
   return (
     <div className="managePage">
       <div className="container">
@@ -167,7 +107,7 @@ export default function CakeTypeSelectorPage() {
             <p className="eyebrow">Menu management</p>
             <h1 className="manageTitle">Your cakes</h1>
             <p className="manageSub">
-              Update prices and weights, or remove cakes that are no longer on the menu.
+              Review your menu and remove cakes that are no longer available.
             </p>
           </div>
           <Link to="/update" className="btn btn-primary">
@@ -187,10 +127,6 @@ export default function CakeTypeSelectorPage() {
           <div className="manageStat">
             <strong>{visibleCakes.length}</strong>
             <span>Showing right now</span>
-          </div>
-          <div className="manageStat">
-            <strong>{formatPrice(totalValue)}</strong>
-            <span>Combined menu value</span>
           </div>
         </div>
 
@@ -268,108 +204,28 @@ export default function CakeTypeSelectorPage() {
                 </div>
 
                 <div className="manageCardBody">
-                  {editingId === cake._id ? (
-                    <div className="manageEditForm">
-                      <div className="field">
-                        <label htmlFor={`price-${cake._id}`}>Price (Rs.)</label>
-                        <input
-                          id={`price-${cake._id}`}
-                          type="number"
-                          min={
-                            CAKE_CATEGORIES.find(
-                              (category) => category.type === cake.type
-                            )?.priceFrom || 1
-                          }
-                          step="0.01"
-                          value={editData.price}
-                          onChange={(event) =>
-                            setEditData({
-                              ...editData,
-                              price: event.target.value,
-                            })
-                          }
-                        />
-                      </div>
-
-                      {cake.type !== WEDDING_STRUCTURE_TYPE && (
-                        <div className="field">
-                          <label htmlFor={`weight-${cake._id}`}>Weight (kg)</label>
-                          <input
-                            id={`weight-${cake._id}`}
-                            type="number"
-                            min="0"
-                            step="0.25"
-                            placeholder="2"
-                            value={editData.weightKg}
-                            onChange={(event) =>
-                              setEditData({
-                                ...editData,
-                                weightKg: event.target.value,
-                              })
-                            }
-                          />
-                        </div>
-                      )}
-
-                      <div className="manageEditActions">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleUpdate(cake._id)}
-                          disabled={savingId === cake._id}
-                        >
-                          {savingId === cake._id ? "Saving..." : "Save changes"}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={cancelEdit}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <h3 className="manageCardTitle">
-                        {cake.type}
-                      </h3>
-                      <p className="manageCardPrice">{formatPrice(cake.price)}</p>
-                      {cake.type !== WEDDING_STRUCTURE_TYPE && cake.weightKg > 0 && (
-                        <p className="manageCardWeight">{cake.weightKg} kg</p>
-                      )}
-
-                      <div className="manageCardActions">
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${
-                            cake.featured ? "btn-primary" : "btn-outline"
-                          }`}
-                          onClick={() => handleToggleFeatured(cake)}
-                          disabled={savingId === cake._id}
-                        >
-                          <StarIcon fontSize="small" />
-                          {cake.featured ? "Featured" : "Feature"}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => startEdit(cake)}
-                        >
-                          <EditOutlinedIcon fontSize="small" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDelete(cake._id)}
-                        >
-                          <DeleteOutlineIcon fontSize="small" />
-                          Delete
-                        </button>
-                      </div>
-                    </>
-                  )}
+                  <h3 className="manageCardTitle">{cake.type}</h3>
+                  <div className="manageCardActions">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${
+                        cake.featured ? "btn-primary" : "btn-outline"
+                      }`}
+                      onClick={() => handleToggleFeatured(cake)}
+                      disabled={savingId === cake._id}
+                    >
+                      <StarIcon fontSize="small" />
+                      {cake.featured ? "Featured" : "Feature"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={() => handleDelete(cake._id)}
+                    >
+                      <DeleteOutlineIcon fontSize="small" />
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

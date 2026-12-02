@@ -31,6 +31,3 @@ export const NAV_LINKS = [
   { label: "Contact", to: "/contact" },
   { label: "Reviews", to: "/reviews" },
 ];
-
-export const formatPrice = (value) =>
-  `Rs ${Number(value || 0).toLocaleString("en-LK")}`;

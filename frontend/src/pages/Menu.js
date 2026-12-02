@@ -7,7 +7,6 @@ import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import api from "../services/api";
 import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
-import { formatPrice } from "../helpers/site";
 import "../styles/Menu.css";
 
 const HIGHLIGHTS = [
@@ -156,9 +155,6 @@ function Menu() {
                   <p className="menuCardText">{category.description}</p>
 
                   <div className="menuCardFoot">
-                    <span className="menuCardPrice">
-                      From {formatPrice(category.priceFrom)}
-                    </span>
                     <span className="menuCardArrow" aria-hidden="true">
                       <ArrowForwardIcon fontSize="small" />
                     </span>

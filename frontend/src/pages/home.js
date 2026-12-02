@@ -13,7 +13,7 @@ import AboutImage from "../assets/udari.jpg";
 import useReveal from "../hooks/useReveal";
 import CakeImage from "../component/CakeImage";
 import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
-import { formatPrice, SITE } from "../helpers/site";
+import { SITE } from "../helpers/site";
 import "../styles/Home.css";
 
 const STATS = [
@@ -183,16 +183,6 @@ function Home() {
                       {cake.description && (
                         <p className="homeFeaturedText">{cake.description}</p>
                       )}
-                      <span className="homeFeaturedPrice">
-                        {formatPrice(
-                          category
-                            ? Math.max(
-                                Number(cake.price) || 0,
-                                category.priceFrom
-                              )
-                            : cake.price
-                        )}
-                      </span>
                     </div>
                   </Link>
                 );
@@ -212,9 +202,6 @@ function Home() {
                   <div className="homeFeaturedBody">
                     <h3 className="homeFeaturedTitle">{category.title}</h3>
                     <p className="homeFeaturedText">{category.description}</p>
-                    <span className="homeFeaturedPrice">
-                      From {formatPrice(category.priceFrom)}
-                    </span>
                   </div>
                 </Link>
               ))}

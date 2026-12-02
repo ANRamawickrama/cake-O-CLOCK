@@ -72,7 +72,7 @@ export default function LoginPage({ setToken }) {
             Run your bakery from <em>one place</em>
           </h1>
           <p className="loginAsideText">
-            Upload new designs, keep prices up to date and track every customer
+            Upload new designs and track every customer order
             order from pending to delivered.
           </p>
 

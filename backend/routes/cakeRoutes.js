@@ -5,10 +5,8 @@ const { upload, publicPathFor } = require('../middleware/upload');
 const router = express.Router();
 
 const CAKE_TYPES = Cake.CAKE_TYPES;
-const MINIMUM_PRICES = Cake.MINIMUM_PRICES;
 
-// Add one or more cakes (protected). Every uploaded image becomes a cake
-// record with the shared type, price and weight values.
+// Add one or more cakes (protected). Each uploaded image becomes a cake record.
 router.post(
   '/upload',
   auth,
@@ -18,7 +16,7 @@ router.post(
   ]),
   async (req, res) => {
   try {
-    const { type, price, name, description, weightKg } = req.body;
+    const { type, name, description } = req.body;
 
     const uploadedImages = [
       ...(req.files?.images || []),
@@ -26,7 +24,7 @@ router.post(
     ].map(publicPathFor);
     const images = uploadedImages.length > 0 ? uploadedImages : [req.body.image];
 
-    if (!type || price === undefined || price === '' || !images[0]) {
+    if (!type || !images[0]) {
       return res.status(400).json({ message: 'Please fill all required fields' });
     }
 
@@ -34,28 +32,11 @@ router.post(
       return res.status(400).json({ message: 'Please choose a valid cake type' });
     }
 
-    const numericPrice = Number(price);
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
-      return res.status(400).json({ message: 'Price must be greater than 0' });
-    }
-    if (numericPrice < MINIMUM_PRICES[type]) {
-      return res.status(400).json({
-        message: `Minimum price for ${type} is Rs ${MINIMUM_PRICES[type].toLocaleString('en-LK')}`,
-      });
-    }
-
-    const numericWeight = Number(weightKg);
-    if (weightKg !== undefined && weightKg !== '' && (Number.isNaN(numericWeight) || numericWeight < 0)) {
-      return res.status(400).json({ message: 'Weight must be 0 or more' });
-    }
-
     const cakes = await Cake.insertMany(
       images.map((image) => ({
         ownerId: req.user.id,
         name: (name || '').trim(),
         type,
-        price: numericPrice,
-        weightKg: Number.isNaN(numericWeight) ? 0 : numericWeight,
         image,
         description: (description || '').trim(),
       }))
@@ -78,6 +59,7 @@ router.get('/featured', async (req, res) => {
     const cakes = await Cake.find({ featured: true })
       .sort({ createdAt: -1 })
       .limit(6)
+      .select('-price -weightKg')
       .lean();
     res.json(cakes);
   } catch (err) {
@@ -88,7 +70,10 @@ router.get('/featured', async (req, res) => {
 // Get all cakes
 router.get('/', async (req, res) => {
   try {
-    const cakes = await Cake.find().sort({ createdAt: -1 }).lean();
+    const cakes = await Cake.find()
+      .select('-price -weightKg')
+      .sort({ createdAt: -1 })
+      .lean();
     res.json(cakes);
   } catch (err) {
     res.status(500).json({ message: 'Failed to load cakes' });
@@ -102,7 +87,10 @@ router.get('/type/:type', async (req, res) => {
     if (!CAKE_TYPES.includes(type)) {
       return res.status(400).json({ message: 'Please choose a valid cake type' });
     }
-    const cakes = await Cake.find({ type }).sort({ createdAt: -1 }).lean();
+    const cakes = await Cake.find({ type })
+      .select('-price -weightKg')
+      .sort({ createdAt: -1 })
+      .lean();
     res.json(cakes);
   } catch (err) {
     res.status(500).json({ message: 'Failed to load cakes' });
@@ -112,7 +100,10 @@ router.get('/type/:type', async (req, res) => {
 // Get owner's cakes (protected)
 router.get('/owner/my-cakes', auth, async (req, res) => {
   try {
-    const cakes = await Cake.find({ ownerId: req.user.id }).sort({ createdAt: -1 }).lean();
+    const cakes = await Cake.find({ ownerId: req.user.id })
+      .select('-price -weightKg')
+      .sort({ createdAt: -1 })
+      .lean();
     res.json(cakes);
   } catch (err) {
     res.status(500).json({ message: 'Failed to load your cakes' });
@@ -122,7 +113,7 @@ router.get('/owner/my-cakes', auth, async (req, res) => {
 // Get a single cake by id
 router.get('/:id', async (req, res) => {
   try {
-    const cake = await Cake.findById(req.params.id);
+    const cake = await Cake.findById(req.params.id).select('-price -weightKg');
     if (!cake) {
       return res.status(404).json({ message: 'Cake not found' });
     }
@@ -135,7 +126,7 @@ router.get('/:id', async (req, res) => {
 // Update cake (protected) - Only owner can update their own cakes
 router.put('/:id', auth, async (req, res) => {
   try {
-    const cake = await Cake.findById(req.params.id);
+    const cake = await Cake.findById(req.params.id).select('-price -weightKg');
 
     if (!cake) {
       return res.status(404).json({ message: 'Cake not found' });
@@ -146,45 +137,15 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: 'You are not authorized to update this cake' });
     }
 
-    let updatedType = cake.type;
-    if (req.body.price !== undefined) {
-      const numericPrice = Number(req.body.price);
-      if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
-        return res.status(400).json({ message: 'Price must be greater than 0' });
-      }
-      cake.price = numericPrice;
-    }
-
     if (req.body.type !== undefined) {
       if (!CAKE_TYPES.includes(req.body.type)) {
         return res.status(400).json({ message: 'Please choose a valid cake type' });
       }
-      updatedType = req.body.type;
-    }
-
-    if (
-      (req.body.price !== undefined || req.body.type !== undefined) &&
-      cake.price < MINIMUM_PRICES[updatedType]
-    ) {
-      return res.status(400).json({
-        message: `Minimum price for ${updatedType} is Rs ${MINIMUM_PRICES[updatedType].toLocaleString('en-LK')}`,
-      });
-    }
-
-    if (req.body.type !== undefined) {
       cake.type = req.body.type;
     }
 
     if (req.body.name !== undefined) {
       cake.name = String(req.body.name).trim();
-    }
-
-    if (req.body.weightKg !== undefined) {
-      const numericWeight = Number(req.body.weightKg);
-      if (Number.isNaN(numericWeight) || numericWeight < 0) {
-        return res.status(400).json({ message: 'Weight must be 0 or more' });
-      }
-      cake.weightKg = numericWeight;
     }
 
     if (req.body.description !== undefined) {
@@ -211,7 +172,7 @@ router.put('/:id', auth, async (req, res) => {
 // Delete cake (protected) - Only owner can delete their own cakes
 router.delete('/:id', auth, async (req, res) => {
   try {
-    const cake = await Cake.findById(req.params.id);
+    const cake = await Cake.findById(req.params.id).select('-price -weightKg');
 
     if (!cake) {
       return res.status(404).json({ message: 'Cake not found' });

@@ -106,6 +106,7 @@ router.get('/orders', customerAuth, async (req, res) => {
         { customerEmail: customer.email },
       ],
     })
+      .select('-cakePrice -totalPrice -weight -weightKg')
       .sort({ createdAt: -1 })
       .lean();
 

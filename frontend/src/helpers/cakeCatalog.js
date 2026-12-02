@@ -8,7 +8,6 @@ import { BirthdayCakes } from "./BirthdayLists";
 import { CupCakes } from "./CupcakeLists";
 import { AnniversaryCakes } from "./AnniversaryList";
 import { weddingStructure } from "./StructureList";
-
 /**
  * Single source of truth for every cake category.
  * `type` matches the backend enum in backend/models/cake.js so the catalogue
@@ -25,8 +24,6 @@ export const CAKE_CATEGORIES = [
       "Personalised birthday cakes in every size and flavour, finished with your message, colours and favourite details.",
     image: BirthdayImage,
     to: "/birthdaycake",
-    priceFrom: 4800,
-    priceTo: 4800,
     designs: 40,
     accent: "#c2456f",
     staticCakes: BirthdayCakes,
@@ -41,8 +38,6 @@ export const CAKE_CATEGORIES = [
       "Boxes of hand-piped cupcakes in assorted flavours — perfect for parties, offices and dessert tables.",
     image: CupcakeImage,
     to: "/cupcake",
-    priceFrom: 2500,
-    priceTo: 5500,
     designs: 16,
     accent: "#e08a5d",
     staticCakes: CupCakes,
@@ -57,8 +52,6 @@ export const CAKE_CATEGORIES = [
       "Elegant romantic tiers for anniversaries, with delicate finishes, florals and personalised message plaques.",
     image: AnniversaryImage,
     to: "/anniversarycake",
-    priceFrom: 5000,
-    priceTo: 5000,
     designs: 16,
     accent: "#a8437c",
     staticCakes: AnniversaryCakes,
@@ -73,11 +66,9 @@ export const CAKE_CATEGORIES = [
       "Decadent layered jar cakes with cream, sponge and toppings — grab one or build a gift set of six.",
     image: JarImage,
     to: "/jarcake",
-    priceFrom: 1500,
-    priceTo: 1500,
     designs: 1,
     accent: "#c98a3e",
-    staticCakes: [{ image: JarImage, price: 1500 }],
+    staticCakes: [{ image: JarImage }],
   },
   {
     id: "wedding-structure",
@@ -89,8 +80,6 @@ export const CAKE_CATEGORIES = [
       "Statement cake structures and table displays engineered for large weddings, with delivery and setup included.",
     image: WeddingStructureImage,
     to: "/weddingStructures",
-    priceFrom: 55000,
-    priceTo: 55000,
     designs: 25,
     accent: "#7d6bab",
     staticCakes: weddingStructure,
@@ -105,11 +94,9 @@ export const CAKE_CATEGORIES = [
       "Classic tiered wedding cakes in ivory, blush and gold — designed to match your theme and sized for your guest count.",
     image: WeddingCakeImage,
     to: "/weddingcakes",
-    priceFrom: 8000,
-    priceTo: 8000,
     designs: 1,
     accent: "#b99a6b",
-    staticCakes: [{ image: WeddingCakeImage, price: 8000 }],
+    staticCakes: [{ image: WeddingCakeImage }],
   },
 ];
 

@@ -1,15 +1,15 @@
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react";
-import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
-import { formatPrice } from "../helpers/site";
 import api from "../services/api";
 import CakeCatalog from "./CakeCatalog";
+
+const mockNavigate = jest.fn();
 
 jest.mock(
   "react-router-dom",
   () => ({
     Link: "a",
-    useNavigate: () => jest.fn(),
+    useNavigate: () => mockNavigate,
   }),
   { virtual: true }
 );
@@ -35,13 +35,11 @@ describe("CakeCatalog", () => {
         {
           _id: "broken-cake",
           type: "Birthday Cake",
-          price: 4800,
           image: "/uploads/missing.jpg",
         },
         {
           _id: "working-cake",
           type: "Birthday Cake",
-          price: 4800,
           image: "/uploads/working.jpg",
         },
       ],
@@ -53,54 +51,21 @@ describe("CakeCatalog", () => {
       await Promise.resolve();
     });
 
-    const liveCards = () => container.querySelectorAll(".catalogCardBadge");
-    expect(liveCards()).toHaveLength(2);
+    const cards = () => container.querySelectorAll(".catalogCard");
+    const initialCardCount = cards().length;
+    expect(initialCardCount).toBeGreaterThan(2);
+    expect(container.querySelector(".catalogCardPrice")).toBeNull();
+    expect(container.querySelector(".catalogCardWeight")).toBeNull();
 
-    const brokenImage = liveCards()[0].closest(".catalogCard").querySelector("img");
+    const brokenImage = cards()[0].querySelector("img");
     fireEvent.error(brokenImage);
     act(() => {
       jest.advanceTimersByTime(500);
     });
     fireEvent.error(brokenImage);
 
-    expect(liveCards()).toHaveLength(1);
-    expect(
-      container.querySelector(".catalogCardBadge").closest(".catalogCard")
-        .textContent
-    ).toContain("Birthday Cake");
+    expect(cards()).toHaveLength(initialCardCount - 1);
+    expect(cards()[0].querySelector(".catalogCardOrder")).toBeTruthy();
   });
 
-  it("uses each cake category's minimum price for underpriced cakes", async () => {
-    for (const category of CAKE_CATEGORIES) {
-      api.get.mockResolvedValue({
-        data: [
-          {
-            _id: `underpriced-${category.id}`,
-            type: category.type,
-            price: 1,
-            image: "/uploads/cake.jpg",
-          },
-        ],
-      });
-
-      const { container, unmount } = render(
-        <CakeCatalog categoryId={category.id} />
-      );
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const price = container
-        .querySelector(".catalogCardBadge")
-        .closest(".catalogCard")
-        .querySelector(".catalogCardPrice").textContent;
-      expect(price).toBe(formatPrice(category.priceFrom));
-      container.querySelectorAll(".catalogCardPrice").forEach((cardPrice) => {
-        const amount = Number(cardPrice.textContent.replace(/[^\d]/g, ""));
-        expect(amount).toBeGreaterThanOrEqual(category.priceFrom);
-      });
-      unmount();
-    }
-  });
 });

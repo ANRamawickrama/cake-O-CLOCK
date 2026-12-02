@@ -42,203 +42,163 @@ import Cake40 from "../assets/birthday/40.jpg";
 export const BirthdayCakes = [
     {
     image: Cake1,
-    price: 2500,
     },
 
     {
     image: Cake2,
-    price: 3500,
     },
 
     {
     image: Cake3,
-    price: 4000,
     },
 
     {
     image: Cake4,
-    price: 4500,
     },
 
     {
     image: Cake5,
-    price: 5500,
     },
 
     {
     image: Cake6,
-    price: 5500,
     },
 
     {
     image: Cake7,
-    price: 5500,
     },
 
     {
     image: Cake8,
-    price: 5500,
     },
 
     {
     image: Cake9,
-    price: 5500,
     },
 
     {
     image: Cake10,
-    price: 5500,
     },
 
     {
     image: Cake11,
-    price: 5500,
     },
 
     {
     image: Cake12,
-    price: 5500,
     },
 
     {
     image: Cake13,
-    price: 5500,
     },
 
     {
     image: Cake14,
-    price: 5500,
     },
 
     {
     image: Cake15,
-    price: 5500,
     },
 
     {
     image: Cake16,
-    price: 5500,
     },
 
     {
     image: Cake17,
-    price: 5500,
     },
 
     {
     image: Cake18,
-    price: 5500,
     },
 
     {
     image: Cake19,
-    price: 5500,
     },
 
     {
     image: Cake20,
-    price: 5500,
     },
 
     {
     image: Cake21,
-    price: 5500,
     },
 
     {
     image: Cake22,
-    price: 5500,
     },
 
     {
     image: Cake23,
-    price: 5500,
     },
 
     {
     image: Cake24,
-    price: 5500,
     },
 
     {
     image: Cake25,
-    price: 5500,
     },
 
     {
     image: Cake26,
-    price: 5500,
     },
 
     {
     image: Cake27,
-    price: 5500,
     },
 
     {
     image: Cake28,
-    price: 5500,
     },
 
     {
     image: Cake29,
-    price: 5500,
     },
 
     {
     image: Cake30,
-    price: 5500,
     },
 
     {
     image: Cake31,
-    price: 5500,
     },
 
     {
     image: Cake32,
-    price: 5500,
     },
 
     {
     image: Cake33,
-    price: 5500,
     },
 
     {
     image: Cake34,
-    price: 5500,
     },
 
     {
     image: Cake35,
-    price: 5500,
     },
 
     {
     image: Cake36,
-    price: 5500,
     },
 
     {
     image: Cake37,
-    price: 5500,
     },
 
     {
     image: Cake38,
-    price: 5500,
     },
 
     {
     image: Cake39,
-    price: 5500,
     },
 
     {
     image: Cake40,
-    price: 5500,
     }
 
-].map((cake) => ({ ...cake, price: 4800 }));
+];
 

@@ -20,12 +20,6 @@ const { UPLOAD_DIR } = require('../middleware/upload');
 
 const FRONTEND_ASSETS = path.join(__dirname, '..', '..', 'frontend', 'src', 'assets');
 
-const BIRTHDAY_PRICES = Array(40).fill(4800);
-const CUPCAKE_PRICES = [
-  2500, 3500, 4000, 4500, ...Array(12).fill(5500),
-];
-const ANNIVERSARY_PRICES = Array(16).fill(5000);
-
 const BIRTHDAY_NAMES = [
   'Chocolate Truffle Celebration', 'Vanilla Bean Classic', 'Strawberry & Cream Dream',
   'Red Velvet Romance', 'Caramel Drizzle Delight', 'Lemon Zest Fresh',
@@ -82,7 +76,7 @@ const copyIntoUploads = (sourceFile, slug) => {
 const buildCatalogue = () => {
   const entries = [];
 
-  const addFolder = (folder, type, names, prices, slug) => {
+  const addFolder = (folder, type, names, slug) => {
     const folderPath = path.join(FRONTEND_ASSETS, folder);
     if (!fs.existsSync(folderPath)) return;
 
@@ -98,24 +92,22 @@ const buildCatalogue = () => {
       entries.push({
         name: names[index] || `${type} Design ${index + 1}`,
         type,
-        price: prices[index] ?? prices[prices.length - 1],
         image,
         description: `${names[index] || type} — hand-finished to order with your message, colours and favourite details.`,
       });
     });
   };
 
-  addFolder('birthday', 'Birthday Cake', BIRTHDAY_NAMES, BIRTHDAY_PRICES, 'birthday');
-  addFolder('cupcake', 'Cupcake', CUPCAKE_NAMES, CUPCAKE_PRICES, 'cupcake');
-  addFolder('anniversary', 'Anniversary Cake', ANNIVERSARY_NAMES, ANNIVERSARY_PRICES, 'anniversary');
-  addFolder('structures', 'Wedding Structure', STRUCTURE_NAMES, Array(25).fill(55000), 'structure');
+  addFolder('birthday', 'Birthday Cake', BIRTHDAY_NAMES, 'birthday');
+  addFolder('cupcake', 'Cupcake', CUPCAKE_NAMES, 'cupcake');
+  addFolder('anniversary', 'Anniversary Cake', ANNIVERSARY_NAMES, 'anniversary');
+  addFolder('structures', 'Wedding Structure', STRUCTURE_NAMES, 'structure');
 
   const jarImage = copyIntoUploads(path.join(FRONTEND_ASSETS, 'jar.jpg'), 'jar');
   if (jarImage) {
     entries.push({
       name: 'Layered Jar Delight',
       type: 'Jar Cake',
-      price: 1500,
       image: jarImage,
       description: 'Sponge, cream and toppings layered in a jar — perfect for gifts and dessert tables.',
     });
@@ -126,7 +118,6 @@ const buildCatalogue = () => {
     entries.push({
       name: 'Classic Tiered Wedding Cake',
       type: 'Wedding Cake',
-      price: 8000,
       image: weddingImage,
       description: 'Elegant tiered centrepiece in ivory, blush and gold — sized to your guest count.',
     });

@@ -7,7 +7,6 @@ import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import api, { apiErrorMessage } from "../services/api";
 import CakeImage from "../component/CakeImage";
 import useCustomerSession from "../hooks/useCustomerSession";
-import { formatPrice } from "../helpers/site";
 import "../styles/MyOrdersPage.css";
 
 const formatDate = (value) => {
@@ -18,9 +17,6 @@ const formatDate = (value) => {
     year: "numeric",
   });
 };
-
-const orderTotal = (order) =>
-  order.totalPrice || (order.cakePrice || 0) * (order.quantity || 1) || 0;
 
 const STATUS_STEPS = ["Pending", "Confirmed", "Baking", "Ready", "Completed"];
 
@@ -114,16 +110,8 @@ export default function MyOrdersPage() {
               <dd>{formatDate(order.deliveryDate)}</dd>
             </div>
             <div>
-              <dt>Weight</dt>
-              <dd>{order.weight ? `${order.weight} kg` : "—"}</dd>
-            </div>
-            <div>
               <dt>Qty</dt>
               <dd>{order.quantity || 1}</dd>
-            </div>
-            <div>
-              <dt>Total</dt>
-              <dd>{formatPrice(orderTotal(order))}</dd>
             </div>
           </dl>
 

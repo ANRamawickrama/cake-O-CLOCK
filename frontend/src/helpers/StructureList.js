@@ -27,127 +27,102 @@ import Cake25 from "../assets/structures/25.jpg";
 export const weddingStructure = [
     {
     image: Cake1,
-    price: 55000
     },
 
     {
     image: Cake2,
-    price: 55000
     },
 
     {
     image: Cake3,
-    price: 55000
     },
 
     {
     image: Cake4,
-    price: 55000
     },
 
     {
     image: Cake5,
-    price: 55000
     },
 
     {
     image: Cake6,
-    price: 55000
     },
 
     {
     image: Cake7,
-    price: 55000
     },
 
     {
     image: Cake8,
-    price: 55000
     },
 
     {
     image: Cake9,
-    price: 55000
     },
 
     {
     image: Cake10,
-    price: 55000
     },
 
     {
     image: Cake11,
-    price: 55000
     },
 
     {
     image: Cake12,
-    price: 55000
     },
 
     {
     image: Cake13,
-    price: 55000
     },
 
     {
     image: Cake14,
-    price: 55000
     },
 
     {
     image: Cake15,
-    price: 55000
     },
 
     {
     image: Cake16,
-    price: 55000
     },
 
     {
     image: Cake17,
-    price: 55000
     },
 
     {
     image: Cake18,
-    price: 55000
     },
 
     {
     image: Cake19,
-    price: 55000
     },
 
     {
     image: Cake20,
-    price: 55000
     },
 
     {
     image: Cake21,
-    price: 55000
     },
 
     {
     image: Cake22,
-    price: 55000
     },
     
     {
     image: Cake23,
-    price: 55000
     },
 
     {
     image: Cake24,
-    price: 55000
     },
 
     {
     image: Cake25,
-    price: 55000
     }
 ]
 
