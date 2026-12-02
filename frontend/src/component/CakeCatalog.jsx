@@ -77,7 +77,7 @@ function CakeCatalog({ categoryId }) {
     const staticCakes = (category.staticCakes || []).map((cake, index) => ({
       id: `static-${category.id}-${index}`,
       type: category.type,
-      price: cake.price ?? category.priceFrom,
+      price: Math.max(Number(cake.price) || 0, category.priceFrom),
       image: cake.image,
       source: "studio",
     }));
@@ -85,10 +85,7 @@ function CakeCatalog({ categoryId }) {
     const liveCakes = remoteCakes.map((cake) => ({
       id: cake._id,
       type: cake.type,
-      price:
-        category.id === "birthday" || category.id === "anniversary"
-          ? category.priceFrom
-          : cake.price,
+      price: Math.max(Number(cake.price) || 0, category.priceFrom),
       weightKg: cake.weightKg || 0,
       image: cake.image,
       source: "live",

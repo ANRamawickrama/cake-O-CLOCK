@@ -4,6 +4,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import api, { apiErrorMessage } from "../services/api";
 import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
+import { formatPrice } from "../helpers/site";
 import "../styles/UploadCakePage.css";
 
 const CAKE_TYPES = CAKE_CATEGORIES.map((category) => category.type);
@@ -23,6 +24,10 @@ export default function UploadCakePage() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(false);
+  const selectedCategory = CAKE_CATEGORIES.find(
+    (category) => category.type === type
+  );
+  const minimumPrice = selectedCategory?.priceFrom || 1;
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -82,9 +87,11 @@ export default function UploadCakePage() {
       return;
     }
 
-    if (Number.isNaN(Number(price)) || Number(price) <= 0) {
+    if (!Number.isFinite(Number(price)) || Number(price) < minimumPrice) {
       setMessageType("error");
-      setMessage("Please enter a price greater than zero.");
+      setMessage(
+        `Minimum price for ${type} is ${formatPrice(minimumPrice)}.`
+      );
       return;
     }
 
@@ -179,10 +186,15 @@ export default function UploadCakePage() {
                 value={price}
                 onChange={(event) => setPrice(event.target.value)}
                 disabled={loading}
-                min="1"
+                min={minimumPrice}
                 step="0.01"
                 required
               />
+              {selectedCategory && (
+                <span className="fieldHint">
+                  Minimum for {selectedCategory.title}: {formatPrice(minimumPrice)}
+                </span>
+              )}
             </div>
 
             {type !== WEDDING_STRUCTURE_TYPE && (

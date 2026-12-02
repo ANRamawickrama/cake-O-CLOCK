@@ -1,5 +1,7 @@
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react";
+import { CAKE_CATEGORIES } from "../helpers/cakeCatalog";
+import { formatPrice } from "../helpers/site";
 import api from "../services/api";
 import CakeCatalog from "./CakeCatalog";
 
@@ -66,5 +68,39 @@ describe("CakeCatalog", () => {
       container.querySelector(".catalogCardBadge").closest(".catalogCard")
         .textContent
     ).toContain("Birthday Cake");
+  });
+
+  it("uses each cake category's minimum price for underpriced cakes", async () => {
+    for (const category of CAKE_CATEGORIES) {
+      api.get.mockResolvedValue({
+        data: [
+          {
+            _id: `underpriced-${category.id}`,
+            type: category.type,
+            price: 1,
+            image: "/uploads/cake.jpg",
+          },
+        ],
+      });
+
+      const { container, unmount } = render(
+        <CakeCatalog categoryId={category.id} />
+      );
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      const price = container
+        .querySelector(".catalogCardBadge")
+        .closest(".catalogCard")
+        .querySelector(".catalogCardPrice").textContent;
+      expect(price).toBe(formatPrice(category.priceFrom));
+      container.querySelectorAll(".catalogCardPrice").forEach((cardPrice) => {
+        const amount = Number(cardPrice.textContent.replace(/[^\d]/g, ""));
+        expect(amount).toBeGreaterThanOrEqual(category.priceFrom);
+      });
+      unmount();
+    }
   });
 });

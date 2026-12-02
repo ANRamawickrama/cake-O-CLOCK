@@ -185,10 +185,11 @@ function Home() {
                       )}
                       <span className="homeFeaturedPrice">
                         {formatPrice(
-                          category &&
-                            (category.id === "birthday" ||
-                              category.id === "anniversary")
-                            ? category.priceFrom
+                          category
+                            ? Math.max(
+                                Number(cake.price) || 0,
+                                category.priceFrom
+                              )
                             : cake.price
                         )}
                       </span>

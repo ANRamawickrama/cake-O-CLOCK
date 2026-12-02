@@ -84,15 +84,26 @@ export default function CakeTypeSelectorPage() {
   };
 
   const handleUpdate = async (id) => {
-    if (!editData.price || Number(editData.price) <= 0) {
-      setError("Price must be greater than 0");
+    const cake = cakes.find((item) => item._id === id);
+    const category = CAKE_CATEGORIES.find(
+      (item) => item.type === cake?.type
+    );
+    const minimumPrice = category?.priceFrom || 1;
+
+    if (
+      !editData.price ||
+      !Number.isFinite(Number(editData.price)) ||
+      Number(editData.price) < minimumPrice
+    ) {
+      setError(
+        `Minimum price for ${cake?.type || "this cake"} is ${formatPrice(minimumPrice)}`
+      );
       return;
     }
 
     setSavingId(id);
     setError("");
     try {
-      const cake = cakes.find((item) => item._id === id);
       const update = cake?.type === WEDDING_STRUCTURE_TYPE
         ? { price: Number(editData.price) }
         : {
@@ -264,7 +275,11 @@ export default function CakeTypeSelectorPage() {
                         <input
                           id={`price-${cake._id}`}
                           type="number"
-                          min="1"
+                          min={
+                            CAKE_CATEGORIES.find(
+                              (category) => category.type === cake.type
+                            )?.priceFrom || 1
+                          }
                           step="0.01"
                           value={editData.price}
                           onChange={(event) =>

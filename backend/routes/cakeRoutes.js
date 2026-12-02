@@ -5,6 +5,7 @@ const { upload, publicPathFor } = require('../middleware/upload');
 const router = express.Router();
 
 const CAKE_TYPES = Cake.CAKE_TYPES;
+const MINIMUM_PRICES = Cake.MINIMUM_PRICES;
 
 // Add one or more cakes (protected). Every uploaded image becomes a cake
 // record with the shared type, price and weight values.
@@ -34,8 +35,13 @@ router.post(
     }
 
     const numericPrice = Number(price);
-    if (Number.isNaN(numericPrice) || numericPrice <= 0) {
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
       return res.status(400).json({ message: 'Price must be greater than 0' });
+    }
+    if (numericPrice < MINIMUM_PRICES[type]) {
+      return res.status(400).json({
+        message: `Minimum price for ${type} is Rs ${MINIMUM_PRICES[type].toLocaleString('en-LK')}`,
+      });
     }
 
     const numericWeight = Number(weightKg);
@@ -140,10 +146,10 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: 'You are not authorized to update this cake' });
     }
 
-    // Validate price if being updated
+    let updatedType = cake.type;
     if (req.body.price !== undefined) {
       const numericPrice = Number(req.body.price);
-      if (Number.isNaN(numericPrice) || numericPrice <= 0) {
+      if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
         return res.status(400).json({ message: 'Price must be greater than 0' });
       }
       cake.price = numericPrice;
@@ -153,6 +159,19 @@ router.put('/:id', auth, async (req, res) => {
       if (!CAKE_TYPES.includes(req.body.type)) {
         return res.status(400).json({ message: 'Please choose a valid cake type' });
       }
+      updatedType = req.body.type;
+    }
+
+    if (
+      (req.body.price !== undefined || req.body.type !== undefined) &&
+      cake.price < MINIMUM_PRICES[updatedType]
+    ) {
+      return res.status(400).json({
+        message: `Minimum price for ${updatedType} is Rs ${MINIMUM_PRICES[updatedType].toLocaleString('en-LK')}`,
+      });
+    }
+
+    if (req.body.type !== undefined) {
       cake.type = req.body.type;
     }
 

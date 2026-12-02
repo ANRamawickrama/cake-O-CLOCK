@@ -9,6 +9,15 @@ const CAKE_TYPES = [
   'Jar Cake',
 ];
 
+const MINIMUM_PRICES = {
+  'Birthday Cake': 4800,
+  'Anniversary Cake': 5000,
+  Cupcake: 2500,
+  'Wedding Cake': 8000,
+  'Wedding Structure': 55000,
+  'Jar Cake': 1500,
+};
+
 const cakeSchema = new mongoose.Schema({
   ownerId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -83,3 +92,4 @@ cakeSchema.set('toJSON', {
 
 module.exports = mongoose.model('Cake', cakeSchema);
 module.exports.CAKE_TYPES = CAKE_TYPES;
+module.exports.MINIMUM_PRICES = MINIMUM_PRICES;
