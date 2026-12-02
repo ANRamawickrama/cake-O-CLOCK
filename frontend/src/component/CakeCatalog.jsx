@@ -29,6 +29,7 @@ function CakeCatalog({ categoryId }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("featured");
   const [selected, setSelected] = useState(null);
+  const [unavailableImageIds, setUnavailableImageIds] = useState(() => new Set());
 
   const fetchCakes = useCallback(async () => {
     setLoading(true);
@@ -54,6 +55,7 @@ function CakeCatalog({ categoryId }) {
     setSelected(null);
     setSearch("");
     setSort("featured");
+    setUnavailableImageIds(new Set());
   }, [categoryId]);
 
   useEffect(() => {
@@ -111,6 +113,20 @@ function CakeCatalog({ categoryId }) {
     }
   }, [category, remoteCakes, search, sort]);
 
+  const visibleCakes = cakes.filter(
+    (cake) => cake.image && !unavailableImageIds.has(cake.id)
+  );
+
+  const handleImageUnavailable = useCallback((cakeId) => {
+    setUnavailableImageIds((current) => {
+      if (current.has(cakeId)) return current;
+      const next = new Set(current);
+      next.add(cakeId);
+      return next;
+    });
+    setSelected((current) => (current?.id === cakeId ? null : current));
+  }, []);
+
   const goToOrder = (cake) => {
     navigate("/order", {
       state: {
@@ -145,7 +161,7 @@ function CakeCatalog({ categoryId }) {
 
           <div className="catalogFacts">
             <span className="catalogFact">
-              <strong>{cakes.length}</strong> designs available
+              <strong>{visibleCakes.length}</strong> designs available
             </span>
             <span className="catalogFactDivider" aria-hidden="true" />
             <span className="catalogFact">
@@ -188,7 +204,7 @@ function CakeCatalog({ categoryId }) {
             </div>
 
             <span className="catalogCount">
-              {cakes.length} {cakes.length === 1 ? "design" : "designs"}
+              {visibleCakes.length} {visibleCakes.length === 1 ? "design" : "designs"}
             </span>
           </div>
 
@@ -202,7 +218,7 @@ function CakeCatalog({ categoryId }) {
                 <div key={index} className="catalogSkeleton" />
               ))}
             </div>
-          ) : cakes.length === 0 ? (
+          ) : visibleCakes.length === 0 ? (
             <div className="catalogEmpty">
               <h2>No designs match your search</h2>
               <p>
@@ -227,7 +243,7 @@ function CakeCatalog({ categoryId }) {
             </div>
           ) : (
             <div className="catalogGrid">
-              {cakes.map((cake, index) => (
+              {visibleCakes.map((cake, index) => (
                 <article
                   key={cake.id}
                   className="catalogCard"
@@ -239,7 +255,12 @@ function CakeCatalog({ categoryId }) {
                     onClick={() => setSelected(cake)}
                     aria-label={`View ${cake.type}`}
                   >
-                    <CakeImage src={cake.image} alt={cake.type} loading="lazy" />
+                    <CakeImage
+                      src={cake.image}
+                      alt={cake.type}
+                      loading="lazy"
+                      onImageError={() => handleImageUnavailable(cake.id)}
+                    />
                     {cake.source === "live" && (
                       <span className="catalogCardBadge">New</span>
                     )}
@@ -304,7 +325,11 @@ function CakeCatalog({ categoryId }) {
 
             <div className="catalogModalGrid">
               <div className="catalogModalMedia">
-                <CakeImage src={selected.image} alt={selected.type} />
+                <CakeImage
+                  src={selected.image}
+                  alt={selected.type}
+                  onImageError={() => handleImageUnavailable(selected.id)}
+                />
               </div>
 
               <div className="catalogModalInfo">

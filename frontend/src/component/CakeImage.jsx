@@ -10,7 +10,14 @@ import placeholderImage from "../assets/cake-placeholder.svg";
  *  2. Falls back to a branded placeholder when the file is missing.
  *  3. Prevents a broken image icon if the fallback itself cannot load.
  */
-export default function CakeImage({ src, alt = "", className = "", loading = "lazy", ...rest }) {
+export default function CakeImage({
+  src,
+  alt = "",
+  className = "",
+  loading = "lazy",
+  onImageError,
+  ...rest
+}) {
   const resolved = resolveImageUrl(src);
   const [source, setSource] = useState(resolved || placeholderImage);
   const [failed, setFailed] = useState(false);
@@ -34,6 +41,7 @@ export default function CakeImage({ src, alt = "", className = "", loading = "la
     if (failed) return;
     setFailed(true);
     setSource(placeholderImage);
+    onImageError?.();
   };
 
   return (
