@@ -49,10 +49,12 @@ MONGO_URI=mongodb+srv:<user>:<password>@<cluster>.mongodb.net/<db>
 JWT_SECRET=replace-with-a-long-random-secret
 PORT=5000
 CLIENT_ORIGIN=http://localhost:3000
+UPLOAD_DIR=
 ```
 
 - The server reads `MONGO_URI` (fallback key `mongo`).
 - `PORT` is optional; default is `5000`.
+- `UPLOAD_DIR` is optional; by default, uploaded images are stored in `backend/uploads`.
 - `CLIENT_ORIGIN` is a comma separated allow-list for CORS. Leave it empty to allow any origin (local development).
 
 `frontend/.env` (see `frontend/.env.example`):
@@ -244,6 +246,9 @@ npm run seed:catalogue
 - Deploy the front-end and backend separately or behind a reverse proxy.
 - Set `REACT_APP_API_URL` to your deployed backend URL before building, unless the
   front-end and API are served from the same origin.
+- On Render, attach a persistent disk to the backend service, mount it at
+  `/var/data`, and set `UPLOAD_DIR=/var/data/uploads`. Without this, uploaded
+  cake photos are lost when the service restarts or redeploys.
 - Set `CLIENT_ORIGIN` on the backend to your front-end domain so CORS stays restricted.
 - `backend/.env` is git-ignored — use `backend/.env.example` as the template.
 - Serve `backend/uploads` from persistent storage if you deploy to ephemeral hosting.

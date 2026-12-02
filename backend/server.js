@@ -63,7 +63,7 @@ app.get('/uploads/:filename', (req, res, next) => {
   const numbered = /^catalogue-(birthday|cupcake|anniversary|structure)-(\d+)\.(jpg|jpeg|png|webp)$/i.exec(filename);
   if (numbered) {
     const folder = numbered[1] === 'structure' ? 'structures' : numbered[1];
-    assetPath = `frontend/src/assets/${folder}/${numbered[2]}.${numbered[3].toLower}`;
+    assetPath = `frontend/src/assets/${folder}/${numbered[2]}.${numbered[3].toLowerCase()}`;
   } else if (/^catalogue-jar\.(jpg|jpeg|png|webp)$/i.test(filename)) {
     assetPath = 'frontend/src/assets/jar.jpg';
   } else if (/^catalogue-wedding\.(jpg|jpeg|png|webp)$/i.test(filename)) {
